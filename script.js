@@ -16,9 +16,17 @@ const SHEET_NAMES = {
  *  должно всегда стоять первым. Оставь пустым — выключится.
  * ============================================================ */
 const PINNED_EVENT = {
-  title: 'V научная конференция студентов и аспирантов «TERRA HOMINIS»',          // ← сюда название / часть названия
-  badge: '⭐',      // текст плашки
+  title: 'TERRA HOMINIS',   // ← сюда название / часть названия
 };
+
+/* ============================================================
+ *  ЗВЕЗДА ДЛЯ ЗАКРЕПЛЁННОГО МЕРОПРИЯТИЯ (4 луча, #fbf7dd)
+ * ============================================================ */
+const PIN_STAR_SVG = `
+  <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+    <path d="M12 0C12 6 18 12 24 12C18 12 12 18 12 24C12 18 6 12 0 12C6 12 12 6 12 0Z"
+          fill="#fbf7dd"/>
+  </svg>`;
 
 /* ============================================================
  *  НАСТРОЙКИ ПОВЕДЕНИЯ
@@ -579,7 +587,7 @@ function eventCardHTML(e) {
     : `<span class="${e.isHSE ? 'title-hse' : ''}">${escapeHtml(e.title)}</span>`;
 
   const badge = pinned
-    ? `<span class="pin-badge">${escapeHtml(PINNED_EVENT.badge)}</span>`
+    ? `<span class="pin-badge" title="Закреплённое событие">${PIN_STAR_SVG}</span>`
     : e.highlight ? '<span class="new-badge">Новое</span>' : '';
 
   const classes = [
