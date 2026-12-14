@@ -56,6 +56,8 @@
 
   --hse-title: #C8102E;
 
+  --pin-accent: #2d4a45;
+
   --radius: 16px;
   --radius-sm: 10px;
   --radius-pill: 999px;
@@ -410,7 +412,7 @@ body {
  *  ЗАКРЕПЛЁННОЕ МЕРОПРИЯТИЕ — НА ВСЮ ШИРИНУ И ВЫДЕЛЕНО
  * ============================================================ */
 .card--pinned {
-  grid-column: 1 / -1;                         /* на всю ширину сетки */
+  grid-column: 1 / -1;
   border: 2px solid var(--tab-accent);
   padding: 22px 24px 18px;
   background: linear-gradient(
@@ -429,45 +431,54 @@ body {
   background: linear-gradient(
     90deg,
     var(--tab-accent) 0%,
-    color-mix(in srgb, var(--tab-accent) 55%, #C8102E) 100%
+    var(--pin-accent) 100%
   );
 }
 .card--pinned:hover {
   transform: translateY(-4px);
-  border-color: var(--tab-accent);
+  border-color: var(--pin-accent);
   box-shadow:
-    0 14px 36px color-mix(in srgb, var(--tab-accent) 28%, transparent),
-    0 4px 10px rgba(16,45,105,.12);
+    0 14px 36px color-mix(in srgb, var(--pin-accent) 28%, transparent),
+    0 4px 10px rgba(45,74,69,.14);
 }
 .card--pinned .card-title {
   font-size: 1.15rem;
-  padding-right: 150px;
+  padding-right: 64px;
 }
 .card--pinned.card--highlighted .card-title {
-  padding-right: 150px;             /* пин перебивает 76px у «Новое» */
+  padding-right: 64px;
 }
 .card--pinned .card-info {
   font-size: .92rem;
 }
+.card--pinned .card-title-link:hover {
+  color: var(--pin-accent);
+  background-size: 100% 1px;
+}
+.card--pinned .card-link {
+  color: var(--pin-accent);
+}
 
-/* Плашка «Главное событие» */
+/* Плашка-звёздочка */
 .pin-badge {
   position: absolute;
   top: 14px; right: 14px;
-  display: inline-flex; align-items: center; gap: 5px;
-  padding: 5px 13px;
-  font-size: .74rem; font-weight: 700;
-  letter-spacing: .04em;
-  border-radius: var(--radius-pill);
-  background: linear-gradient(
-    135deg,
-    var(--tab-accent) 0%,
-    color-mix(in srgb, var(--tab-accent) 55%, #C8102E) 100%
-  );
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px; height: 34px;
+  font-size: 1rem;
+  line-height: 1;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--tab-accent) 0%, var(--pin-accent) 100%);
   color: #fff;
-  box-shadow: 0 4px 14px color-mix(in srgb, var(--tab-accent) 40%, transparent);
-  white-space: nowrap;
+  box-shadow: 0 4px 14px rgba(45,74,69,.35);
   z-index: 2;
+  transition: var(--t);
+}
+.card--pinned:hover .pin-badge {
+  box-shadow: 0 6px 18px rgba(45,74,69,.45);
+  transform: scale(1.05);
 }
 
 /* ============================================================
@@ -634,10 +645,9 @@ body {
   .pin-badge {
     position: static;
     align-self: flex-start;
-    width: fit-content;
     margin-bottom: 8px;
-    padding: 3px 10px;
-    font-size: .7rem;
+    width: 28px; height: 28px;
+    font-size: .9rem;
   }
 }
 
