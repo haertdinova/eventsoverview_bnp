@@ -10,6 +10,17 @@ const SHEET_NAMES = {
 };
 
 /* ============================================================
+ *  ЗАКРЕПЛЁННОЕ МЕРОПРИЯТИЕ (всегда первое + подсветка)
+ * ------------------------------------------------------------
+ *  Впиши сюда название (или его часть) мероприятия, которое
+ *  должно всегда стоять первым. Оставь пустым — выключится.
+ * ============================================================ */
+const PINNED_EVENT = {
+  title: 'TERRA HOMINIS',          // ← сюда название / часть названия
+  badge: '⭐ Главное событие',      // текст плашки
+};
+
+/* ============================================================
  *  НАСТРОЙКИ ПОВЕДЕНИЯ
  * ============================================================ */
 const HIDE_EXPIRED = true;
@@ -226,9 +237,6 @@ function escapeHtml(s) {
 
 /* ============================================================
  *  ОПРЕДЕЛЕНИЕ ТИПА
- *  Если ни одно ключевое слово не подошло — возвращаем пустую
- *  строку. Такие позиции не попадают в фильтр «Тип», но видны
- *  при выборе «Все типы».
  * ============================================================ */
 const TYPE_KEYWORDS = [
   ['конференц',    'Конференция'],
@@ -246,6 +254,14 @@ function detectType(title) {
   const t = (title || '').toLowerCase();
   for (const [kw, type] of TYPE_KEYWORDS) if (t.includes(kw)) return type;
   return '';
+}
+
+/* ============================================================
+ *  ЗАКРЕПЛЁННОЕ МЕРОПРИЯТИЕ — ПРОВЕРКА
+ * ============================================================ */
+function isPinnedEvent(e) {
+  if (!PINNED_EVENT.title) return false;
+  return (e.title || '').toLowerCase().includes(PINNED_EVENT.title.toLowerCase());
 }
 
 /* ============================================================
@@ -530,6 +546,15 @@ function renderEvents() {
 
   sortEvents(list, sortBy);
 
+  // Закреплённое мероприятие — всегда на первую позицию
+  if (PINNED_EVENT.title) {
+    const idx = list.findIndex(isPinnedEvent);
+    if (idx > 0) {
+      const [pinned] = list.splice(idx, 1);
+      list.unshift(pinned);
+    }
+  }
+
   const n = list.length;
   document.getElementById('result-count').textContent =
     n === 0 ? 'Ничего не найдено'
@@ -546,15 +571,26 @@ function renderEvents() {
 function eventCardHTML(e) {
   const c = ACCENTS.events;
   const hasLink = /^https?:\/\//i.test(e.link);
+  const pinned = isPinnedEvent(e);
 
   const titleClass = `card-title-link${e.isHSE ? ' title-hse' : ''}`;
   const titleHTML = hasLink
     ? `<a class="${titleClass}" href="${escapeHtml(e.link)}" target="_blank" rel="noopener">${escapeHtml(e.title)}</a>`
     : `<span class="${e.isHSE ? 'title-hse' : ''}">${escapeHtml(e.title)}</span>`;
 
+  const badge = pinned
+    ? `<span class="pin-badge">${escapeHtml(PINNED_EVENT.badge)}</span>`
+    : e.highlight ? '<span class="new-badge">Новое</span>' : '';
+
+  const classes = [
+    'card',
+    e.highlight ? 'card--highlighted' : '',
+    pinned ? 'card--pinned' : '',
+  ].filter(Boolean).join(' ');
+
   return `
-    <article class="card${e.highlight ? ' card--highlighted' : ''}" style="--card-accent:${c.accent}; --badge-bg:${c.bg}; --badge-fg:${c.fg};">
-      ${e.highlight ? '<span class="new-badge">Новое</span>' : ''}
+    <article class="${classes}" style="--card-accent:${c.accent}; --badge-bg:${c.bg}; --badge-fg:${c.fg};">
+      ${badge}
       <h3 class="card-title">${titleHTML}</h3>
       <div class="card-info">
         ${e.dateRaw   ? `<div><span class="icon">📅</span><span>${escapeHtml(e.dateRaw)}</span></div>` : ''}
